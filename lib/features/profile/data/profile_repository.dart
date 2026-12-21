@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// Handles deleting user Firestore data (including the `tests` subcollection)
@@ -67,10 +68,22 @@ class ProfileRepository {
     await user.reauthenticateWithCredential(credential);
   }
 
-  /// Re-authenticates the signed-in user with Google Sign-In v7.
+  /// Re-authenticates the signed-in user with Google (popup on web, v7 on mobile).
   Future<bool> reauthenticateWithGoogle() async {
     final user = _auth.currentUser;
     if (user == null) return false;
+    if (kIsWeb) {
+      try {
+        await user.reauthenticateWithPopup(GoogleAuthProvider());
+        return true;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'popup-closed-by-user' ||
+            e.code == 'cancelled-popup-request') {
+          return false;
+        }
+        rethrow;
+      }
+    }
     await _googleSignIn.initialize();
     try {
       final account = await _googleSignIn.authenticate();

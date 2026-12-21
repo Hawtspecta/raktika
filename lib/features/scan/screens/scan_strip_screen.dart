@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,12 +117,31 @@ class _ScanStripScreenState extends ConsumerState<ScanStripScreen> {
                     fit: StackFit.expand,
                     children: [
                       if (_selectedImage != null)
-                        Image.file(
-                          File(_selectedImage!.path),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _PlaceholderViewfinder(
-                            hasError: true,
-                          ),
+                        FutureBuilder<Uint8List>(
+                          future: _selectedImage!.readAsBytes(),
+                          builder: (context, snapshot) {
+                            if (snapshot.hasError) {
+                              return const _PlaceholderViewfinder(
+                                hasError: true,
+                              );
+                            }
+                            if (!snapshot.hasData) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: AvvareColors.primary,
+                                  strokeWidth: 2.5,
+                                ),
+                              );
+                            }
+                            return Image.memory(
+                              snapshot.data!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  const _PlaceholderViewfinder(
+                                hasError: true,
+                              ),
+                            );
+                          },
                         )
                       else
                         const _PlaceholderViewfinder(),

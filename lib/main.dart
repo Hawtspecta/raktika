@@ -31,6 +31,19 @@ class AvvareApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAvvareTheme(),
       routerConfig: router,
+      builder: (context, child) {
+        // Keep a calm phone-width column on wide web viewports without
+        // affecting phones or tablets narrower than 480px.
+        return ColoredBox(
+          color: AvvareColors.background,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+        );
+      },
     );
   }
 }

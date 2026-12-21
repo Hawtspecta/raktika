@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'user_profile.dart';
@@ -79,9 +80,27 @@ class AuthRepository {
     }
   }
 
-  /// Uses the google_sign_in v7 API (`initialize` + `authenticate`).
+  /// Uses `signInWithPopup` on web and the google_sign_in v7 API on mobile
+  /// (`initialize` + `authenticate`).
   /// Returns `false` if the user canceled the Google account picker.
   Future<bool> signInWithGoogle() async {
+    if (kIsWeb) {
+      try {
+        final userCred = await _auth.signInWithPopup(GoogleAuthProvider());
+        final user = userCred.user;
+        if (user != null) {
+          await ensureUserDocument(firestore: _firestore, user: user);
+        }
+        return true;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'popup-closed-by-user' ||
+            e.code == 'cancelled-popup-request') {
+          return false;
+        }
+        rethrow;
+      }
+    }
+
     await _ensureGoogleInitialized();
     if (!_googleSignIn.supportsAuthenticate()) {
       throw FirebaseAuthException(
