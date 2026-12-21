@@ -1,15 +1,63 @@
-import 'package:avvare_demo/main.dart';
+import 'package:avvare_demo/core/constants.dart';
+import 'package:avvare_demo/core/theme.dart';
+import 'package:avvare_demo/features/auth/screens/welcome_screen.dart';
+import 'package:avvare_demo/features/results/models/test_result.dart';
+import 'package:avvare_demo/features/results/providers/results_providers.dart';
+import 'package:avvare_demo/features/results/screens/result_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _FixedActiveResult extends ActiveResultNotifier {
+  _FixedActiveResult(this.result);
+  final TestResult result;
+
+  @override
+  TestResult? build() => result;
+}
+
 void main() {
-  testWidgets('Theme preview shows concept demo badge and 3 steps', (
+  testWidgets('WelcomeScreen shows Concept demo badge and 3 steps', (
     tester,
   ) async {
-    await tester.pumpWidget(const AvvareApp());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAvvareTheme(),
+        home: const WelcomeScreen(),
+      ),
+    );
 
-    expect(find.text('Concept demo'), findsOneWidget);
+    expect(find.text(AvvareConstants.conceptBadge), findsOneWidget);
     expect(find.text('Take the Test'), findsOneWidget);
     expect(find.text('Get Results'), findsOneWidget);
     expect(find.text('Understand'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+  });
+
+  testWidgets('ResultScreen always displays required health disclaimers', (
+    tester,
+  ) async {
+    final fakeResult = TestResult(
+      id: 'demo-1',
+      createdAt: DateTime(2026, 12, 21),
+      sampleState: SampleState.sampleB,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeResultProvider.overrideWith(() => _FixedActiveResult(fakeResult)),
+          latestResultProvider.overrideWithValue(AsyncData(fakeResult)),
+        ],
+        child: MaterialApp(
+          theme: buildAvvareTheme(),
+          home: const ResultScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text(AvvareConstants.sampleResultLabel), findsOneWidget);
+    expect(find.text(AvvareConstants.notADiagnosisText), findsOneWidget);
+    expect(find.text('Sample B'), findsOneWidget);
   });
 }
