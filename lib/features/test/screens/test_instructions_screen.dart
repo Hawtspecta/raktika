@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router_guard.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/avvare_icons.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../data/test_instructions_data.dart';
 
@@ -54,11 +55,12 @@ class _TestInstructionsScreenState extends State<TestInstructionsScreen> {
     final total = avvareTestInstructions.length;
     final progress = (_currentIndex + 1) / total;
     final isLast = _currentIndex == total - 1;
+    final isDesktop = AvvareBreakpoints.isDesktop(context);
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AvvareSpacing.screenPadding),
+        child: AvvarePageContainer(
+          maxWidth: isDesktop ? 920 : 600,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -94,6 +96,37 @@ class _TestInstructionsScreenState extends State<TestInstructionsScreen> {
                       setState(() => _currentIndex = index),
                   itemBuilder: (context, index) {
                     final step = avvareTestInstructions[index];
+                    if (isDesktop) {
+                      return Center(
+                        child: SingleChildScrollView(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: _StepIllustrationCard(step: step),
+                              ),
+                              const SizedBox(width: AvvareSpacing.xxxl),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      step.title,
+                                      style: AvvareTextStyles.display,
+                                    ),
+                                    const SizedBox(height: AvvareSpacing.sm),
+                                    Text(
+                                      step.description,
+                                      style: AvvareTextStyles.body,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
                     return SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,22 +149,30 @@ class _TestInstructionsScreenState extends State<TestInstructionsScreen> {
                 ),
               ),
               const SizedBox(height: AvvareSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: AvvareSecondaryButton(
-                      label: 'Back',
-                      onPressed: _goBack,
-                    ),
+              Align(
+                alignment: isDesktop ? Alignment.centerRight : Alignment.center,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 360 : double.infinity,
                   ),
-                  const SizedBox(width: AvvareSpacing.md),
-                  Expanded(
-                    child: AvvarePrimaryButton(
-                      label: isLast ? 'Start timer' : 'Next',
-                      onPressed: _goNext,
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: AvvareSecondaryButton(
+                          label: 'Back',
+                          onPressed: _goBack,
+                        ),
+                      ),
+                      const SizedBox(width: AvvareSpacing.md),
+                      Expanded(
+                        child: AvvarePrimaryButton(
+                          label: isLast ? 'Start timer' : 'Next',
+                          onPressed: _goNext,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ],
           ),

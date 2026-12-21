@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../auth/data/user_profile.dart';
 import '../../auth/providers/auth_providers.dart';
@@ -245,13 +246,15 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AvvareSpacing.screenPadding,
-            AvvareSpacing.xxl,
-            AvvareSpacing.screenPadding,
-            AvvareSpacing.xxl,
-          ),
-          child: Column(
+          child: AvvarePageContainer(
+            maxWidth: 680,
+            padding: const EdgeInsets.fromLTRB(
+              AvvareSpacing.screenPadding,
+              AvvareSpacing.xxl,
+              AvvareSpacing.screenPadding,
+              AvvareSpacing.xxl,
+            ),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -355,6 +358,7 @@ class ProfileScreen extends ConsumerWidget {
                     : () => _handleDeleteAccount(context, ref, email),
               ),
             ],
+          ),
           ),
         ),
       ),

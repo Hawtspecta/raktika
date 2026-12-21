@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants.dart';
 import '../../../core/router_guard.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../providers/auth_providers.dart';
 
@@ -204,178 +206,231 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final errorMessage =
         authState.hasError ? authState.error.toString() : null;
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AvvareSpacing.screenPadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AvvareBackButton(
-                    tooltip: 'Go back to welcome',
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go(AvvareRoutes.welcome);
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(height: AvvareSpacing.lg),
-                Text(
-                  _isSignUp ? 'Create your account' : 'Sign in to Avvare',
-                  style: AvvareTextStyles.display,
-                ),
-                const SizedBox(height: AvvareSpacing.sm),
-                Text(
-                  'Your demo test history stays private to your account.',
-                  style: AvvareTextStyles.body,
-                ),
-                const SizedBox(height: AvvareSpacing.xxl),
-                if (errorMessage != null) ...[
-                  AvvareErrorBanner(message: errorMessage),
-                  const SizedBox(height: AvvareSpacing.lg),
-                ],
-                if (_isSignUp) ...[
-                  AvvareTextField(
-                    label: 'Name',
-                    controller: _nameController,
-                    hintText: 'Your first name',
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.name],
-                    validator: (val) {
-                      if (_isSignUp && (val?.trim().isEmpty ?? true)) {
-                        return 'Please enter your name.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AvvareSpacing.lg),
-                ],
-                AvvareTextField(
-                  label: 'Email address',
-                  controller: _emailController,
-                  hintText: 'you@domain.in',
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  validator: _validateEmail,
-                ),
-                const SizedBox(height: AvvareSpacing.lg),
-                AvvareTextField(
-                  label: 'Password',
-                  controller: _passwordController,
-                  hintText: _isSignUp
-                      ? 'Create a password (6+ characters)'
-                      : 'Enter your password',
-                  obscureText: _obscurePassword,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: [
-                    _isSignUp
-                        ? AutofillHints.newPassword
-                        : AutofillHints.password,
-                  ],
-                  validator: _validatePassword,
-                  trailingLabel: _isSignUp
-                      ? null
-                      : TextButton(
-                          onPressed:
-                              isLoading ? null : _showForgotPasswordDialog,
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(
-                              AvvareSpacing.minTapTarget,
-                              AvvareSpacing.minTapTarget,
-                            ),
-                            tapTargetSize: MaterialTapTargetSize.padded,
-                          ),
-                          child: Text(
-                            'Forgot password?',
-                            style: AvvareTextStyles.label.copyWith(
-                              color: AvvareColors.primary,
-                            ),
-                          ),
-                        ),
-                  suffixIcon: IconButton(
-                    tooltip:
-                        _obscurePassword ? 'Show password' : 'Hide password',
-                    onPressed: () => setState(
-                      () => _obscurePassword = !_obscurePassword,
-                    ),
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AvvareColors.textSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AvvareSpacing.xl),
-                AvvarePrimaryButton(
-                  label: _isSignUp ? 'Create account' : 'Continue',
-                  isLoading: isLoading,
-                  onPressed: _submit,
-                ),
-                const SizedBox(height: AvvareSpacing.lg),
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AvvareSpacing.md,
-                      ),
-                      child: Text('or', style: AvvareTextStyles.caption),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: AvvareSpacing.lg),
-                AvvareSecondaryButton(
-                  label: 'Continue with Google',
-                  borderColor: AvvareColors.border,
-                  textColor: AvvareColors.text,
-                  icon: const Icon(
-                    Icons.g_mobiledata_rounded,
-                    size: 26,
-                    color: AvvareColors.primary,
-                  ),
-                  onPressed: isLoading ? null : _handleGoogleSignIn,
-                ),
-                const SizedBox(height: AvvareSpacing.xl),
-                Center(
-                  child: TextButton(
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                            ref
-                                .read(authControllerProvider.notifier)
-                                .clearError();
-                            setState(() => _isSignUp = !_isSignUp);
-                          },
+    final isDesktop = AvvareBreakpoints.isDesktop(context);
+
+    final formContent = Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isDesktop) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AvvareBackButton(
+                tooltip: 'Go back to welcome',
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(AvvareRoutes.welcome);
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: AvvareSpacing.lg),
+          ],
+          Text(
+            _isSignUp ? 'Create your account' : 'Sign in to Avvare',
+            style: AvvareTextStyles.display,
+          ),
+          const SizedBox(height: AvvareSpacing.sm),
+          Text(
+            'Your demo test history stays private to your account.',
+            style: AvvareTextStyles.body,
+          ),
+          const SizedBox(height: AvvareSpacing.xxl),
+          if (errorMessage != null) ...[
+            AvvareErrorBanner(message: errorMessage),
+            const SizedBox(height: AvvareSpacing.lg),
+          ],
+          if (_isSignUp) ...[
+            AvvareTextField(
+              label: 'Name',
+              controller: _nameController,
+              hintText: 'Your first name',
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.name],
+              validator: (val) {
+                if (_isSignUp && (val?.trim().isEmpty ?? true)) {
+                  return 'Please enter your name.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AvvareSpacing.lg),
+          ],
+          AvvareTextField(
+            label: 'Email address',
+            controller: _emailController,
+            hintText: 'you@domain.in',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            validator: _validateEmail,
+          ),
+          const SizedBox(height: AvvareSpacing.lg),
+          AvvareTextField(
+            label: 'Password',
+            controller: _passwordController,
+            hintText: _isSignUp
+                ? 'Create a password (6+ characters)'
+                : 'Enter your password',
+            obscureText: _obscurePassword,
+            textInputAction: TextInputAction.done,
+            autofillHints: [
+              _isSignUp ? AutofillHints.newPassword : AutofillHints.password,
+            ],
+            validator: _validatePassword,
+            trailingLabel: _isSignUp
+                ? null
+                : TextButton(
+                    onPressed: isLoading ? null : _showForgotPasswordDialog,
                     style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
                       minimumSize: const Size(
                         AvvareSpacing.minTapTarget,
                         AvvareSpacing.minTapTarget,
                       ),
+                      tapTargetSize: MaterialTapTargetSize.padded,
                     ),
                     child: Text(
-                      _isSignUp
-                          ? 'Already have an account? Log in'
-                          : 'New to Avvare? Create an account',
-                      textAlign: TextAlign.center,
+                      'Forgot password?',
                       style: AvvareTextStyles.label.copyWith(
                         color: AvvareColors.primary,
                       ),
                     ),
                   ),
-                ),
-              ],
+            suffixIcon: IconButton(
+              tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+              onPressed: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: AvvareColors.textSecondary,
+              ),
             ),
+          ),
+          const SizedBox(height: AvvareSpacing.xl),
+          AvvarePrimaryButton(
+            label: _isSignUp ? 'Create account' : 'Continue',
+            isLoading: isLoading,
+            onPressed: _submit,
+          ),
+          const SizedBox(height: AvvareSpacing.lg),
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AvvareSpacing.md,
+                ),
+                child: Text('or', style: AvvareTextStyles.caption),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: AvvareSpacing.lg),
+          AvvareSecondaryButton(
+            label: 'Continue with Google',
+            borderColor: AvvareColors.border,
+            textColor: AvvareColors.text,
+            icon: const Icon(
+              Icons.g_mobiledata_rounded,
+              size: 26,
+              color: AvvareColors.primary,
+            ),
+            onPressed: isLoading ? null : _handleGoogleSignIn,
+          ),
+          const SizedBox(height: AvvareSpacing.xl),
+          Center(
+            child: TextButton(
+              onPressed: isLoading
+                  ? null
+                  : () {
+                      ref.read(authControllerProvider.notifier).clearError();
+                      setState(() => _isSignUp = !_isSignUp);
+                    },
+              style: TextButton.styleFrom(
+                minimumSize: const Size(
+                  AvvareSpacing.minTapTarget,
+                  AvvareSpacing.minTapTarget,
+                ),
+              ),
+              child: Text(
+                _isSignUp
+                    ? 'Already have an account? Log in'
+                    : 'New to Avvare? Create an account',
+                textAlign: TextAlign.center,
+                style: AvvareTextStyles.label.copyWith(
+                  color: AvvareColors.primary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: AvvarePageContainer(
+            maxWidth: isDesktop ? 1040 : 520,
+            padding: EdgeInsets.symmetric(
+              horizontal: AvvareSpacing.screenPadding,
+              vertical:
+                  isDesktop ? AvvareSpacing.xxxl : AvvareSpacing.screenPadding,
+            ),
+            child: isDesktop
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              const EdgeInsets.only(right: AvvareSpacing.xxxl),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AvvareBackButton(
+                                tooltip: 'Go back to welcome',
+                                onPressed: () {
+                                  if (context.canPop()) {
+                                    context.pop();
+                                  } else {
+                                    context.go(AvvareRoutes.welcome);
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: AvvareSpacing.lg),
+                              const AvvareConceptBadge(),
+                              const SizedBox(height: AvvareSpacing.lg),
+                              const AvvareSectionHeader(
+                                eyebrow: 'Meet Avvare',
+                                title: AvvareConstants.appName,
+                                subtitle:
+                                    'A calm, private walkthrough for at-home urine hormone screening. Sign in to keep your simulated test history in your own account.',
+                                centered: false,
+                              ),
+                              const SizedBox(height: AvvareSpacing.xl),
+                              const AvvareDisclaimerCard(),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: AvvareCard(
+                          color: AvvareColors.surface,
+                          borderColor: AvvareColors.border,
+                          padding: const EdgeInsets.all(AvvareSpacing.xxl),
+                          child: formContent,
+                        ),
+                      ),
+                    ],
+                  )
+                : formContent,
           ),
         ),
       ),

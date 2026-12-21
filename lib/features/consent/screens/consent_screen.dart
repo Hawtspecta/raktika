@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/consent_providers.dart';
@@ -27,8 +28,9 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AvvareSpacing.screenPadding),
-          child: Column(
+          child: AvvarePageContainer(
+            maxWidth: 680,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -157,6 +159,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                     : null,
               ),
             ],
+          ),
           ),
         ),
       ),

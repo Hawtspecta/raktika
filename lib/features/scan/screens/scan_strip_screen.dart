@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/router_guard.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../providers/scan_providers.dart';
 
@@ -80,191 +81,210 @@ class _ScanStripScreenState extends ConsumerState<ScanStripScreen> {
     final isProcessing = scanState.isLoading;
     final errorMessage = _pickerError ??
         (scanState.hasError ? scanState.error.toString() : null);
+    final isDesktop = AvvareBreakpoints.isDesktop(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AvvareSpacing.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  AvvareBackButton(
-                    tooltip: 'Go back',
-                    onPressed: isProcessing
-                        ? () {}
-                        : () {
-                            if (context.canPop()) {
-                              context.pop();
-                            } else {
-                              context.go(AvvareRoutes.home);
-                            }
-                          },
-                  ),
-                  Text('Scan strip', style: AvvareTextStyles.title),
-                  const SizedBox(width: AvvareSpacing.minTapTarget),
-                ],
-              ),
-              const SizedBox(height: AvvareSpacing.lg),
-              // Viewfinder / preview card with framing guide overlay
-              AspectRatio(
-                aspectRatio: 3 / 4,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AvvareRadius.card),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (_selectedImage != null)
-                        FutureBuilder<Uint8List>(
-                          future: _selectedImage!.readAsBytes(),
-                          builder: (context, snapshot) {
-                            if (snapshot.hasError) {
-                              return const _PlaceholderViewfinder(
-                                hasError: true,
-                              );
-                            }
-                            if (!snapshot.hasData) {
-                              return const Center(
-                                child: CircularProgressIndicator(
-                                  color: AvvareColors.primary,
-                                  strokeWidth: 2.5,
-                                ),
-                              );
-                            }
-                            return Image.memory(
-                              snapshot.data!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  const _PlaceholderViewfinder(
-                                hasError: true,
-                              ),
-                            );
-                          },
-                        )
-                      else
-                        const _PlaceholderViewfinder(),
-                      // Framing guide overlay
-                      IgnorePointer(
-                        child: Center(
-                          child: Container(
-                            width: 108,
-                            height: 264,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AvvareSpacing.md,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.circular(AvvareRadius.card),
-                              border: Border.all(
-                                color: AvvareColors.primary,
-                                width: 2,
-                              ),
-                              color: AvvareColors.surface.withValues(alpha: 0.14),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _GuideLine(),
-                                _GuideLine(),
-                              ],
-                            ),
-                          ),
-                        ),
+    final viewfinder = AspectRatio(
+      aspectRatio: 3 / 4,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AvvareRadius.card),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_selectedImage != null)
+              FutureBuilder<Uint8List>(
+                future: _selectedImage!.readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const _PlaceholderViewfinder(hasError: true);
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AvvareColors.primary,
+                        strokeWidth: 2.5,
                       ),
-                      if (isProcessing)
-                        Container(
-                          color: AvvareColors.overlayScrim,
-                          alignment: Alignment.center,
-                          child: AvvareCard(
-                            color: AvvareColors.surface,
-                            padding: const EdgeInsets.all(AvvareSpacing.xl),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const CircularProgressIndicator(
-                                  color: AvvareColors.primary,
-                                  strokeWidth: 2.5,
-                                ),
-                                const SizedBox(height: AvvareSpacing.lg),
-                                Text(
-                                  'Simulating result...',
-                                  style: AvvareTextStyles.bodyStrong,
-                                ),
-                                const SizedBox(height: AvvareSpacing.xs),
-                                Text(
-                                  'No real strip analysis is performed in this demo.',
-                                  textAlign: TextAlign.center,
-                                  style: AvvareTextStyles.caption,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                    );
+                  }
+                  return Image.memory(
+                    snapshot.data!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const _PlaceholderViewfinder(hasError: true),
+                  );
+                },
+              )
+            else
+              const _PlaceholderViewfinder(),
+            // Framing guide overlay
+            IgnorePointer(
+              child: Center(
+                child: Container(
+                  width: 108,
+                  height: 264,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AvvareSpacing.md,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AvvareRadius.card),
+                    border: Border.all(
+                      color: AvvareColors.primary,
+                      width: 2,
+                    ),
+                    color: AvvareColors.surface.withValues(alpha: 0.14),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _GuideLine(),
+                      _GuideLine(),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: AvvareSpacing.lg),
-              AvvareCard(
-                color: AvvareColors.surfaceCream,
-                padding: const EdgeInsets.all(AvvareSpacing.lg),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.wb_sunny_outlined,
-                      color: AvvareColors.primary,
-                      size: 22,
-                    ),
-                    const SizedBox(width: AvvareSpacing.md),
-                    Expanded(
-                      child: Text(
-                        _selectedImage == null
-                            ? 'Align the strip inside the guide in bright, even light. Photos stay on your device only.'
-                            : 'Check that your strip sits inside the guide, then continue for a simulated sample result.',
+            ),
+            if (isProcessing)
+              Container(
+                color: AvvareColors.overlayScrim,
+                alignment: Alignment.center,
+                child: AvvareCard(
+                  color: AvvareColors.surface,
+                  padding: const EdgeInsets.all(AvvareSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(
+                        color: AvvareColors.primary,
+                        strokeWidth: 2.5,
+                      ),
+                      const SizedBox(height: AvvareSpacing.lg),
+                      Text(
+                        'Simulating result...',
+                        style: AvvareTextStyles.bodyStrong,
+                      ),
+                      const SizedBox(height: AvvareSpacing.xs),
+                      Text(
+                        'No real strip analysis is performed in this demo.',
+                        textAlign: TextAlign.center,
                         style: AvvareTextStyles.caption,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              if (errorMessage != null) ...[
-                const SizedBox(height: AvvareSpacing.md),
-                AvvareErrorBanner(message: errorMessage),
-              ],
-              const SizedBox(height: AvvareSpacing.xl),
-              if (_selectedImage == null) ...[
-                AvvarePrimaryButton(
-                  label: 'Capture strip',
-                  icon: const Icon(
-                    Icons.photo_camera_outlined,
-                    size: 20,
-                    color: AvvareColors.onPrimary,
-                  ),
-                  onPressed: isProcessing ? null : () => _pick(ImageSource.camera),
+          ],
+        ),
+      ),
+    );
+
+    final controls = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AvvareCard(
+          color: AvvareColors.surfaceCream,
+          padding: const EdgeInsets.all(AvvareSpacing.lg),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.wb_sunny_outlined,
+                color: AvvareColors.primary,
+                size: 22,
+              ),
+              const SizedBox(width: AvvareSpacing.md),
+              Expanded(
+                child: Text(
+                  _selectedImage == null
+                      ? 'Align the strip inside the guide in bright, even light. Photos stay on your device only.'
+                      : 'Check that your strip sits inside the guide, then continue for a simulated sample result.',
+                  style: AvvareTextStyles.caption,
                 ),
-                const SizedBox(height: AvvareSpacing.md),
-                AvvareSecondaryButton(
-                  label: 'Choose from gallery',
-                  onPressed:
-                      isProcessing ? null : () => _pick(ImageSource.gallery),
-                ),
-              ] else ...[
-                AvvarePrimaryButton(
-                  label: 'See simulated result',
-                  isLoading: isProcessing,
-                  onPressed: isProcessing ? null : _analyze,
-                ),
-                const SizedBox(height: AvvareSpacing.md),
-                AvvareSecondaryButton(
-                  label: 'Retake photo',
-                  onPressed: isProcessing
-                      ? null
-                      : () => setState(() => _selectedImage = null),
-                ),
-              ],
+              ),
             ],
+          ),
+        ),
+        if (errorMessage != null) ...[
+          const SizedBox(height: AvvareSpacing.md),
+          AvvareErrorBanner(message: errorMessage),
+        ],
+        const SizedBox(height: AvvareSpacing.xl),
+        if (_selectedImage == null) ...[
+          AvvarePrimaryButton(
+            label: 'Capture strip',
+            icon: const Icon(
+              Icons.photo_camera_outlined,
+              size: 20,
+              color: AvvareColors.onPrimary,
+            ),
+            onPressed: isProcessing ? null : () => _pick(ImageSource.camera),
+          ),
+          const SizedBox(height: AvvareSpacing.md),
+          AvvareSecondaryButton(
+            label: 'Choose from gallery',
+            onPressed: isProcessing ? null : () => _pick(ImageSource.gallery),
+          ),
+        ] else ...[
+          AvvarePrimaryButton(
+            label: 'See simulated result',
+            isLoading: isProcessing,
+            onPressed: isProcessing ? null : _analyze,
+          ),
+          const SizedBox(height: AvvareSpacing.md),
+          AvvareSecondaryButton(
+            label: 'Retake photo',
+            onPressed: isProcessing
+                ? null
+                : () => setState(() => _selectedImage = null),
+          ),
+        ],
+      ],
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: AvvarePageContainer(
+            maxWidth: isDesktop ? 960 : 560,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    AvvareBackButton(
+                      tooltip: 'Go back',
+                      onPressed: isProcessing
+                          ? () {}
+                          : () {
+                              if (context.canPop()) {
+                                context.pop();
+                              } else {
+                                context.go(AvvareRoutes.home);
+                              }
+                            },
+                    ),
+                    Text('Scan strip', style: AvvareTextStyles.title),
+                    const SizedBox(width: AvvareSpacing.minTapTarget),
+                  ],
+                ),
+                const SizedBox(height: AvvareSpacing.lg),
+                if (isDesktop)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 380),
+                        child: viewfinder,
+                      ),
+                      const SizedBox(width: AvvareSpacing.xxxl),
+                      Expanded(child: controls),
+                    ],
+                  )
+                else ...[
+                  viewfinder,
+                  const SizedBox(height: AvvareSpacing.lg),
+                  controls,
+                ],
+              ],
+            ),
           ),
         ),
       ),

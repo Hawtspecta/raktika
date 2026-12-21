@@ -60,4 +60,24 @@ void main() {
     expect(find.text(AvvareConstants.notADiagnosisText), findsOneWidget);
     expect(find.text('Sample B'), findsOneWidget);
   });
+
+  testWidgets('WelcomeScreen renders cleanly at laptop width (1280x800)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAvvareTheme(),
+        home: const WelcomeScreen(),
+      ),
+    );
+
+    expect(find.text('Take the Test'), findsOneWidget);
+    expect(find.text('Get Results'), findsOneWidget);
+    expect(find.text('Understand'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

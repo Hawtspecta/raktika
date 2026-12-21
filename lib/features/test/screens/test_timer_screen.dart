@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants.dart';
 import '../../../core/router_guard.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../providers/test_timer_provider.dart';
 
@@ -34,8 +35,8 @@ class _TestTimerScreenState extends ConsumerState<TestTimerScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AvvareSpacing.screenPadding),
+        child: AvvarePageContainer(
+          maxWidth: 640,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
