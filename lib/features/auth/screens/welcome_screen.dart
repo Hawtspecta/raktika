@@ -45,8 +45,12 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: AvvarePageContainer(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: AvvarePageContainer(
             maxWidth: isDesktop ? 1080 : 560,
             padding: EdgeInsets.symmetric(
               horizontal: AvvareSpacing.screenPadding,
@@ -135,6 +139,9 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+              ),
             ),
           ),
         ),

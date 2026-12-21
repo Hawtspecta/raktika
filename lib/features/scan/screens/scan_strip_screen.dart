@@ -270,8 +270,8 @@ class _ScanStripScreenState extends ConsumerState<ScanStripScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 380),
+                      SizedBox(
+                        width: 360,
                         child: viewfinder,
                       ),
                       const SizedBox(width: AvvareSpacing.xxxl),

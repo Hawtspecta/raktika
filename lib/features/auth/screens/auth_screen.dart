@@ -375,8 +375,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: AvvarePageContainer(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: AvvarePageContainer(
             maxWidth: isDesktop ? 1040 : 520,
             padding: EdgeInsets.symmetric(
               horizontal: AvvareSpacing.screenPadding,
@@ -431,6 +435,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ],
                   )
                 : formContent,
+          ),
+              ),
+            ),
           ),
         ),
       ),

@@ -149,57 +149,68 @@ class AvvareStepCard extends StatelessWidget {
       borderColor: AvvareColors.surface,
       padding: const EdgeInsets.all(AvvareSpacing.xl),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
+          Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AvvareColors.badge,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  stepNumber,
-                  style: AvvareTextStyles.badge,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: AvvareColors.badge,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      stepNumber,
+                      style: AvvareTextStyles.badge,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: iconTileColor,
+                      borderRadius: BorderRadius.circular(AvvareRadius.iconTile),
+                    ),
+                    child: icon,
+                  ),
+                  const Spacer(),
+                  const SizedBox(width: 32),
+                ],
               ),
-              const Spacer(),
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: iconTileColor,
-                  borderRadius: BorderRadius.circular(AvvareRadius.iconTile),
-                ),
-                child: icon,
+              const SizedBox(height: AvvareSpacing.lg),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AvvareTextStyles.cardTitle,
               ),
-              const Spacer(),
-              const SizedBox(width: 32),
+              const SizedBox(height: AvvareSpacing.xs),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: AvvareTextStyles.caption,
+              ),
             ],
           ),
-          const SizedBox(height: AvvareSpacing.lg),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: AvvareTextStyles.cardTitle,
-          ),
-          const SizedBox(height: AvvareSpacing.xs),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: AvvareTextStyles.caption,
-          ),
-          const SizedBox(height: AvvareSpacing.lg),
-          Container(
-            width: 48,
-            height: 3,
-            decoration: BoxDecoration(
-              color: AvvareColors.accentRule,
-              borderRadius: BorderRadius.circular(AvvareRadius.pill),
-            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AvvareSpacing.lg),
+              Container(
+                width: 48,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: AvvareColors.accentRule,
+                  borderRadius: BorderRadius.circular(AvvareRadius.pill),
+                ),
+              ),
+            ],
           ),
         ],
       ),
