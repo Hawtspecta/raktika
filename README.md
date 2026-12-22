@@ -12,21 +12,19 @@ Rendered from the real Flutter widgets (`docs/auth.png` captured live on an Andr
 
 ### Mobile flow
 
-| Welcome | Sign up / Log in | Consent | Home |
-| :---: | :---: | :---: | :---: |
-| ![Welcome screen](docs/welcome.png) | ![Sign up screen](docs/auth.png) | ![Consent screen](docs/consent.png) | ![Home screen](docs/home.png) |
+All 10 mobile screenshots are normalized to `390×844` so every card renders evenly:
 
-| Test instructions | Test timer | Scan strip |
-| :---: | :---: | :---: |
-| ![Test instructions screen](docs/instructions.png) | ![Test timer screen](docs/timer.png) | ![Scan strip screen](docs/scan.png) |
+| Welcome | Sign up / Log in | Consent | Home | Test instructions |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/welcome.png" width="165" alt="Welcome screen" /> | <img src="docs/auth.png" width="165" alt="Sign up screen" /> | <img src="docs/consent.png" width="165" alt="Consent screen" /> | <img src="docs/home.png" width="165" alt="Home screen" /> | <img src="docs/instructions.png" width="165" alt="Test instructions screen" /> |
 
-| Result | History | Profile |
-| :---: | :---: | :---: |
-| ![Result screen](docs/result.png) | ![History screen](docs/history.png) | ![Profile screen](docs/profile.png) |
+| Test timer | Scan strip | Result | History | Profile |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/timer.png" width="165" alt="Test timer screen" /> | <img src="docs/scan.png" width="165" alt="Scan strip screen" /> | <img src="docs/result.png" width="165" alt="Result screen" /> | <img src="docs/history.png" width="165" alt="History screen" /> | <img src="docs/profile.png" width="165" alt="Profile screen" /> |
 
 ### Laptop / Web responsive view
 
-![Welcome screen on laptop width](docs/welcome_laptop.png)
+<img src="docs/welcome_laptop.png" width="760" alt="Welcome screen on laptop width" />
 
 ---
 
