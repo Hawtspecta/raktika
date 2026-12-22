@@ -123,4 +123,3 @@ Deleting user data explicitly deletes all `users/{uid}/tests` documents in batch
 ## Design & interview materials
 
 - Design tokens: [`design.md`](design.md)
-- 60-second demo script & 10 interview Q&As: [`DEMO_AND_INTERVIEW.md`](DEMO_AND_INTERVIEW.md)
