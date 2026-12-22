@@ -307,23 +307,24 @@ class _PlaceholderViewfinder extends StatelessWidget {
       ),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(AvvareSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            hasError ? Icons.broken_image_outlined : Icons.crop_free_rounded,
-            size: 36,
-            color: AvvareColors.primary,
-          ),
-          const SizedBox(height: AvvareSpacing.sm),
-          Text(
-            hasError
-                ? 'Could not preview image'
-                : 'Strip photo preview',
-            textAlign: TextAlign.center,
-            style: AvvareTextStyles.caption,
-          ),
-        ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 88),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              hasError ? Icons.broken_image_outlined : Icons.crop_free_rounded,
+              size: 32,
+              color: AvvareColors.primary,
+            ),
+            const SizedBox(height: AvvareSpacing.sm),
+            Text(
+              hasError ? 'Preview\nunavailable' : 'Strip photo\npreview',
+              textAlign: TextAlign.center,
+              style: AvvareTextStyles.caption.copyWith(fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }

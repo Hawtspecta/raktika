@@ -8,15 +8,25 @@ A student **concept demo** built for an Application Developer Intern interview a
 
 ## Screenshots
 
-*(Add screenshots captured from your Android phone or emulator here after running the app.)*
+Rendered from the real Flutter widgets (`docs/auth.png` captured live on an Android 13 phone):
 
-| Welcome | Sign in | Consent | Home |
+### Mobile flow
+
+| Welcome | Sign up / Log in | Consent | Home |
 | :---: | :---: | :---: | :---: |
-| `docs/welcome.png` | `docs/auth.png` | `docs/consent.png` | `docs/home.png` |
+| ![Welcome screen](docs/welcome.png) | ![Sign up screen](docs/auth.png) | ![Consent screen](docs/consent.png) | ![Home screen](docs/home.png) |
 
-| Instructions | Timer | Scan | Result | History | Profile |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `docs/instructions.png` | `docs/timer.png` | `docs/scan.png` | `docs/result.png` | `docs/history.png` | `docs/profile.png` |
+| Test instructions | Test timer | Scan strip |
+| :---: | :---: | :---: |
+| ![Test instructions screen](docs/instructions.png) | ![Test timer screen](docs/timer.png) | ![Scan strip screen](docs/scan.png) |
+
+| Result | History | Profile |
+| :---: | :---: | :---: |
+| ![Result screen](docs/result.png) | ![History screen](docs/history.png) | ![Profile screen](docs/profile.png) |
+
+### Laptop / Web responsive view
+
+![Welcome screen on laptop width](docs/welcome_laptop.png)
 
 ---
 
